@@ -17,7 +17,6 @@ create table Disciplina
 
 );
 
-
 create table Matricula
 (
 	codigoMatricula int identity(1,1) NOT NULL,
@@ -25,7 +24,7 @@ create table Matricula
 	semestre int not null,
 	nota1 decimal null,
 	nota2 decimal null,
-	situacao varchar (20) not null,
+	situacao varchar (20) null,
 	faltas int not null,
 	sub decimal null,
 	mediaFinal decimal null,
@@ -170,3 +169,82 @@ INNER JOIN Matricula m
     ON a.RA = m.RA
 INNER JOIN Disciplina d
     ON m.sigla = d.sigla;
+
+
+use ExBDAlunosDC;
+-- trigger para calcular media
+ALTER TRIGGER CalculaMedia
+ON Matricula
+AFTER INSERT, UPDATE
+AS
+BEGIN
+    UPDATE m
+    SET mediaFinal =
+        CASE
+            -- aprovado direto
+            WHEN ((m.nota1 + m.nota2) / 2.0) >= 6
+                THEN ((m.nota1 + m.nota2) / 2.0)
+
+            -- substitutiva
+            WHEN m.sub IS NOT NULL
+                THEN
+                    CASE
+                        WHEN m.nota1 < m.nota2
+                            THEN ((m.sub + m.nota2) / 2.0)
+                        ELSE
+                            ((m.nota1 + m.sub) / 2.0)
+                    END
+        END
+
+    FROM Matricula m
+    INNER JOIN inserted i
+        ON m.codigoMatricula = i.codigoMatricula;
+
+    -- define a situação
+    UPDATE m
+    SET situacao =
+        CASE 
+            WHEN m.mediaFinal >= 6 THEN 'Aprovado'
+            ELSE 'Reprovado'
+        END
+        FROM Matricula m
+        INNER JOIN inserted i
+            ON m.codigoMatricula = i.codigoMatricula;
+END;
+GO
+
+INSERT INTO Matricula
+VALUES
+(2029, 1, 8, 7, NULL, 0, NULL, NULL, 'r053hj3', 'bd01');
+
+INSERT INTO Matricula
+VALUES
+(2028, 1, 8.0, 7.0, 'Cursando', 0, NULL, NULL, 'r053hj3', 'poo1');
+
+INSERT INTO Matricula
+VALUES
+(2028, 1, 3.0, 5.0, 'Cursando', 0, 8.0, NULL, 'r123abc', 'red1');
+
+INSERT INTO Matricula
+VALUES
+(2028, 2, 8.0, 9.0, NULL, 0, NULL, NULL, 'r321xyz', 'red1');
+
+INSERT INTO Matricula
+VALUES
+(2028, 2, 10.0, 8.0, NULL, 1, NULL, NULL, 'r456def', 'so01');
+
+INSERT INTO Matricula
+VALUES
+(2028, 2, 4.0, 5.0, NULL, 2, NULL, NULL, 'r123abc', 'poo1');
+
+INSERT INTO Matricula
+VALUES
+(2028, 2, 2.0, 3.0, NULL, 5, NULL, NULL, 'r789ghi', 'j964');
+
+SELECT
+    codigoMatricula,
+    mediaFinal,
+    situacao
+FROM Matricula;
+
+
