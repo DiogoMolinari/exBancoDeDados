@@ -31,6 +31,7 @@ create table matricula
 	situacao varchar(20) null,
 	faltas int not null,
 	sub decimal(3,1) null,
+	encerramentoMatricula char(10) not null default 'Pendente',
 	mediaFinal decimal(3,1) null,
 	ra char(7) not null,
 	sigla char(4) not null,
@@ -148,5 +149,6 @@ select
     sub,
     mediaFinal,
     faltas,
-    situacao
+    situacao,
+	encerramentoMatricula
 from matricula;
