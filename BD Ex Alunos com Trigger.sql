@@ -156,7 +156,7 @@ from matricula;
 
 -- encerrar matricula
 create proc encerrar_matricula
-	@codigoMatricula int,
+	@codigoMatricula int
 as
 begin
 	update matricula
@@ -167,38 +167,8 @@ end
 go
 
 
--- encerrar matriculas/ano/semestre
-create procedure EncerramentoMatriculas
-	@pAno Int,
-	@pSemestre int
+exec encerrar_matricula 11;
+exec encerrar_matricula 15;
+exec encerrar_matricula 17;
 
-as
-begin
-	set nocount on;
 
-	declare @codigoMatricula int;
-	declare @ra int;
-
-	declare curMatriculas cursor local fast_forward for 
-		select m.codigoMatricula, m.ra,
-		from matricula m
-		where m.ano = @pAno and m.semestre = @pSemestre;
-
-	open curMatriculas;
-
-	fetch next from curMatriculas
-	into @codigoMatricula, @ra;
-
-	while @@fetch_status = 0
-	begin
-
-		print 'Processando matrículas: ' + cast(@codigoMatricula as varchar) + ' | RA: ' + cast(@ra as varchar);
-
-		fetch next from curMatriculas
-		into @codigoMatricula, @ra;
-	end;
-
-	close curMatriculas;
-	deallocate curMatriculas;
-end;
-go
